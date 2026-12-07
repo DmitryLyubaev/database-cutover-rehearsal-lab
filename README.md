@@ -14,10 +14,15 @@ dotnet run --project src/Cutover.Cli --no-build --configuration Release -- rehea
 docker compose down --volumes
 ```
 
-Run the commands in the repository root. If Docker Engine runs inside WSL and .NET runs on Windows, keep `wsl.exe docker compose up` running in a separate PowerShell window. In a second window at the same path, run the sequence below. The first window keeps the WSL instance and its loopback forwarding active.
+Run the commands in the repository root. If Docker Engine runs inside WSL and .NET runs on Windows, start both databases from the first PowerShell window and keep that window open until cleanup. Following the logs keeps the WSL instance and its loopback forwarding active.
 
 ```powershell
-wsl.exe docker compose up -d --wait
+wsl.exe sh -c 'docker compose up -d --wait && docker compose logs --follow'
+```
+
+Wait until Compose reports both `sqlserver` and `postgres` as healthy. Then run the following in a second PowerShell window at the same path.
+
+```powershell
 dotnet restore Cutover.slnx --locked-mode
 dotnet test Cutover.slnx --no-restore --configuration Release
 dotnet run --project src/Cutover.Cli --no-build --configuration Release -- rehearse
