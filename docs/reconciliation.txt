@@ -1,0 +1,14 @@
+Initial | reader=SQL Server | orders=101:open/24.50, 102:paid/15.00, 103:open/18.25
+Baseline committed | checkpoint=1 | rows=3
+Catch-up committed | checkpoint=2 | insert=104 update=101 delete=102
+Source writes paused | final checkpoint=3
+NO-GO | totals match | 2 mismatched rows | reader=SQL Server
+  source rows=3 total=74.00 version=3 | target rows=3 total=74.00 checkpoint=3
+  order=101 | source=paid/24.50 | target=paid/24.51
+  order=103 | source=shipped/18.25 | target=shipped/18.24
+After gate failure | reader=SQL Server | orders=101:paid/24.50, 103:shipped/18.25, 104:open/31.25
+GO | totals match | 0 mismatched rows | reader=PostgreSQL
+  source rows=3 total=74.00 version=3 | target rows=3 total=74.00 checkpoint=3
+After cutover | reader=PostgreSQL | orders=101:paid/24.50, 103:shipped/18.25, 104:open/31.25
+Fallback | reader=SQL Server | orders=101:paid/24.50, 103:shipped/18.25, 104:open/31.25
+Source writes resumed.

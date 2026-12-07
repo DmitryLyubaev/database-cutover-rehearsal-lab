@@ -1,0 +1,29 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: "CutoverLab_Source1!"
+    ports:
+      - "127.0.0.1:11433:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -b -Q 'SELECT 1' >/dev/null"]
+      interval: 3s
+      timeout: 5s
+      retries: 35
+  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: cutover
+      POSTGRES_USER: cutover_migrator
+      POSTGRES_PASSWORD: "CutoverLab_Target1!"
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - ./db/01-reader.sql:/docker-entrypoint-initdb.d/01-reader.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cutover_migrator", "-d", "cutover"]
+      interval: 2s
+      timeout: 4s
+      retries: 20

@@ -1,0 +1,34 @@
+name: Cutover rehearsal
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore locked packages
+        run: dotnet restore Cutover.slnx --locked-mode
+      - name: Start SQL Server and PostgreSQL
+        run: docker compose up -d --wait
+      - name: Run xUnit against both databases
+        run: dotnet test Cutover.slnx --no-restore --configuration Release
+      - name: Run the CLI walkthrough
+        run: dotnet run --project src/Cutover.Cli --no-build --configuration Release -- rehearse
+      - name: Show database logs on failure
+        if: failure()
+        run: docker compose logs --tail=80
+      - name: Stop databases
+        if: always()
+        run: docker compose down --volumes

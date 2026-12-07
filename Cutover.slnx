@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cutover.Cli/Cutover.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cutover.Tests/Cutover.Tests.csproj" />
+  </Folder>
+</Solution>
